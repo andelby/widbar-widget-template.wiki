@@ -1,18 +1,18 @@
 # Preview, flyout & settings
 
-A widget can offer three surfaces. Only the preview is really essential — a
-widget with no preview has nothing to put on the taskbar — but most widgets use
-at least the preview and the flyout.
+A widget can offer three surfaces. Only the preview is really essential, since a
+widget with no preview has nothing to put on the taskbar, but most widgets use at
+least the preview and the flyout.
 
 ## The preview
 
 `CreatePreviewContent()` returns whatever you want sitting in that little slot on
 the taskbar. The catch, and it's the one thing people trip over, is that the
-preview is **rasterised**: the SDK snapshots your XAML into a bitmap and WidBar
-paints that. So shapes, text, images, borders, gradients — all fine. Anything
-backed by a swap chain — Win2D's `CanvasControl`, `MediaPlayerElement`,
-`SwapChainPanel` — comes out blank, because there's no live surface to capture.
-If you need that kind of content, put it in the flyout instead.
+preview is rasterised: the SDK snapshots your XAML into a bitmap and WidBar paints
+that. So shapes, text, images, borders, gradients are all fine. Anything backed
+by a swap chain (Win2D's `CanvasControl`, `MediaPlayerElement`, `SwapChainPanel`)
+comes out blank, because there's no live surface to capture. If you need that
+kind of content, put it in the flyout instead.
 
 Design for the size you ask for in `PreviewLogicalWidth`, and remember it's
 re-read after settings change, so a "compact mode" toggle can genuinely shrink
@@ -24,11 +24,11 @@ public override bool IsPreviewVisible    => !_settings.HideWhenIdle || _isActive
 public override UIElement? CreatePreviewContent() => _preview = new MyPreview(_settings);
 ```
 
-WidBar owns the slot itself — placement, sizing, hover, the click that opens the
-flyout. You just draw. When your data changes, call
+WidBar owns the slot itself: placement, sizing, hover, and the click that opens
+the flyout. You just draw. When your data changes, call
 `Context.RequestPreviewRefresh()`; it's coalesced to around 20 fps, so you don't
 need to be precious about how often you call it. And if there's nothing worth
-showing, set `IsPreviewVisible` to false rather than rendering an empty box — the
+showing, set `IsPreviewVisible` to false rather than rendering an empty box. The
 instance stays alive and configurable, it just disappears from the taskbar until
 you flip it back (call `RequestPreviewRefresh()` after).
 
@@ -36,11 +36,11 @@ you flip it back (call `RequestPreviewRefresh()` after).
 
 `CreateFlyoutContent()` is the popup that opens when someone clicks the preview.
 Return `null` if your widget doesn't need one. Unlike the preview, this is a real
-window with real input, so anything goes here — animations, media, swap chains,
+window with real input, so anything goes here: animations, media, swap chains,
 the lot.
 
-Size it with `FlyoutWidth`/`FlyoutHeight` and pick a backdrop. The backdrop is
-just the window material behind your content; you still bring your own padding
+Size it with `FlyoutWidth` and `FlyoutHeight`, and pick a backdrop. The backdrop
+is just the window material behind your content; you still bring your own padding
 and colours.
 
 ```csharp

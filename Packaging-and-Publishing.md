@@ -1,14 +1,14 @@
 # Packaging & publishing
 
 WidBar finds widgets through a Windows AppExtension. The template sets all of
-this up, so most of the time you won't touch it — but it's worth understanding
-the three pieces so you know what you're changing when you do.
+this up, so most of the time you won't touch it, but it's worth understanding the
+three pieces so you know what you're changing when you do.
 
-## plugin.json — generated, don't edit by hand
+## plugin.json, generated, don't edit by hand
 
-Your widget advertises itself with a small `plugin.json`. You never write it:
-the SDK build target generates `obj\widbar\plugin.json` from MSBuild properties
-in the ExtensionApp `.csproj`. Edit the properties and the JSON follows.
+Your widget advertises itself with a small `plugin.json`. You never write it: the
+SDK build target generates `obj\widbar\plugin.json` from MSBuild properties in
+the ExtensionApp `.csproj`. Edit the properties and the JSON follows.
 
 ```xml
 <PropertyGroup>
@@ -22,7 +22,7 @@ in the ExtensionApp `.csproj`. Edit the properties and the JSON follows.
 </PropertyGroup>
 ```
 
-Keep `WidBarPluginId` identical to the `Id` your plugin class returns — if they
+Keep `WidBarPluginId` identical to the `Id` your plugin class returns. If they
 drift, WidBar won't match the catalog entry to the running plugin.
 
 ## The package manifest
@@ -42,7 +42,7 @@ makes you discoverable:
 </uap3:Extension>
 ```
 
-`Name="com.widbar.widget"` is the contract WidBar scans for — leave it exactly
+`Name="com.widbar.widget"` is the contract WidBar scans for, so leave it exactly
 that. `WidBarSdkVersion` is the host contract version (currently `2`). And you'll
 need `runFullTrust` in your capabilities.
 
@@ -55,7 +55,7 @@ in from the wapproj:
 </Content>
 ```
 
-Your actual code — every DLL, managed or native — ships as normal app payload of
+Your actual code, every DLL, managed or native, ships as normal app payload of
 the executable. Nothing special, no shared probing, no version fights with other
 widgets, because you're in your own process.
 
@@ -67,9 +67,9 @@ built in `StoreUpload` mode gives you a single `.msixupload` that carries both.
 ## Getting onto the Store
 
 Reserve your app name in Partner Center and point the packaging project's
-Identity/Publisher at it (*Associate App with the Store* in Visual Studio does
-this). Build Release, which produces the `.msixupload`, and upload it under your
-app's *Packages* in
+Identity and Publisher at it (*Associate App with the Store* in Visual Studio
+does this). Build Release, which produces the `.msixupload`, and upload it under
+your app's *Packages* in
 [Partner Center](https://partner.microsoft.com/dashboard). The Store re-signs the
 package, so you don't ship signing certificates yourself.
 
@@ -90,9 +90,9 @@ entry for your widget.
   "category": "system",
   "storeProductId": "9NXXXXXXXXXX",
   "iconUrl": "https://.../weather.png",
-  "localizations": { "it-IT": { "name": "Meteo", "summary": "…" } }
+  "localizations": { "it-IT": { "name": "Meteo", "summary": "..." } }
 }
 ```
 
-`pluginId` has to match your widget's `Id` — that's what WidBar uses to show an
-"Installed" badge — and `storeProductId` is your Store product ID.
+`pluginId` has to match your widget's `Id`, since that's what WidBar uses to show
+an "Installed" badge, and `storeProductId` is your Store product ID.

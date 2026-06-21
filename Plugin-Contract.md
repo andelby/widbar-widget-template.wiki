@@ -2,10 +2,10 @@
 
 Everything you implement lives in the `WidBar.SDK` namespace. You can implement
 `IWidgetPlugin` directly, but in practice you'll derive from `WidgetPluginBase`
-and override the handful of members you actually care about — it gives you sane
+and override the handful of members you actually care about. It gives you sane
 defaults for everything else.
 
-Here's a minimal-but-real plugin:
+Here's a minimal but real plugin:
 
 ```csharp
 public sealed class WeatherPlugin : WidgetPluginBase
@@ -18,7 +18,7 @@ public sealed class WeatherPlugin : WidgetPluginBase
     public override async Task InitializeAsync(IWidgetContext context)
     {
         await base.InitializeAsync(context);   // stashes Context for you
-        // start your timer / load cached data here, then:
+        // start your timer or load cached data here, then:
         // Context.RequestPreviewRefresh();
     }
 
@@ -36,12 +36,13 @@ up in WidBar's UI. `Category` is the `WidgetCategory` enum, defaulting to
 `Utility`.
 
 For layout, `PreviewLogicalWidth` is how wide you want your taskbar slot, in
-logical (96-DPI) pixels — default 188. WidBar re-reads it after init and after
-every settings change, so it's fine to make it depend on the user's settings.
-`IsPreviewVisible` lets you hide the preview without tearing the instance down
-(handy for "only show when there's something to show"); flip it and call
-`RequestPreviewRefresh()`. `FlyoutWidth`/`FlyoutHeight` (390×480 by default) size
-the popup, and `FlyoutBackdrop` picks `Transparent`, `Mica`, or `Acrylic`.
+logical (96-DPI) pixels, defaulting to 188. WidBar re-reads it after init and
+after every settings change, so it's fine to make it depend on the user's
+settings. `IsPreviewVisible` lets you hide the preview without tearing the
+instance down, which is handy for "only show when there's something to show";
+flip it and call `RequestPreviewRefresh()`. `FlyoutWidth` and `FlyoutHeight`
+(390 by 480 by default) size the popup, and `FlyoutBackdrop` picks `Transparent`,
+`Mica`, or `Acrylic`.
 
 The methods are where the work happens:
 
@@ -49,7 +50,7 @@ The methods are where the work happens:
 |--------|--------------|---------|
 | `InitializeAsync(IWidgetContext)` | once, before anything is shown | stores `Context` |
 | `CreatePreviewContent()` | to build the taskbar UI | returns `null` |
-| `CreateFlyoutContent()` | when the user opens the popup (`null` = no popup) | returns `null` |
+| `CreateFlyoutContent()` | when the user opens the popup (`null` means no popup) | returns `null` |
 | `OnSettingsDraftChanged(json)` | on every edit in the settings UI | no-op |
 | `DisposeAsync()` | when the instance goes away | no-op |
 
@@ -61,12 +62,12 @@ All the `Create*` methods run on the UI thread. `IWidgetPlugin` is
 The `IWidgetContext` you receive (and which `WidgetPluginBase` parks in the
 `Context` property) is your line back to the host:
 
-- `WidgetId` / `InstanceId` — the second one is unique per placed copy, which is
+- `WidgetId` and `InstanceId`. The second one is unique per placed copy, which is
   how you tell two instances of the same widget apart.
-- `SettingsJson` — this instance's saved settings, in whatever shape you chose.
-- `DataDirectory` — a per-plugin folder, already created, for caches and files.
-- `RequestPreviewRefresh()` — call it whenever your data changes and the preview
-  should repaint.
+- `SettingsJson`, this instance's saved settings, in whatever shape you chose.
+- `DataDirectory`, a per-plugin folder, already created, for caches and files.
+- `RequestPreviewRefresh()`, which you call whenever your data changes and the
+  preview should repaint.
 
 ## Adding settings
 
@@ -86,11 +87,11 @@ button, and WidBar's *Configure* action opens your settings window. Inside, the
 `SaveSettings(json)` to persist when the user confirms, and
 `RequestPreviewRefresh()`.
 
-The JSON schema is entirely yours — WidBar just stores the string per instance
-and hands it back on the next `InitializeAsync`. If you want the preview to
-update live while the user is still editing, override `OnSettingsDraftChanged`;
-it fires on every change, and once more with the *original* JSON if they cancel,
-so you naturally revert.
+The JSON schema is entirely yours. WidBar just stores the string per instance and
+hands it back on the next `InitializeAsync`. If you want the preview to update
+live while the user is still editing, override `OnSettingsDraftChanged`; it fires
+on every change, and once more with the original JSON if they cancel, so you
+naturally revert.
 
 ## Keeping a flyout warm (optional)
 
@@ -108,9 +109,9 @@ public interface IWidgetFlyoutLifecycle
 
 ## Two things that bite people
 
-The first is statics. One process, many instances — anything you put in a
-`static` field is shared across every copy of your widget, which is almost never
-what you want. Keep state on the instance.
+The first is statics. One process, many instances: anything you put in a `static`
+field is shared across every copy of your widget, which is almost never what you
+want. Keep state on the instance.
 
 The second is threads. The `Create*` methods and `OnSettingsDraftChanged` come in
 on the UI thread, but if your data updates on a background thread (a timer, a
@@ -124,5 +125,5 @@ enum WidgetCategory { Utility, System, Media, Productivity, Information, Develop
 enum WidgetFlyoutBackdrop { Transparent, Mica, Acrylic }
 ```
 
-Next up: what each surface can actually contain —
+Next up: what each surface can actually contain, in
 [[Preview, flyout & settings|Preview-Flyout-Settings]].
