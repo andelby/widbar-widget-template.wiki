@@ -7,9 +7,7 @@ least the preview and the flyout.
 ## The preview
 
 `CreatePreviewContent()` returns whatever you want sitting in that little slot on
-the taskbar. The catch, and it's the one thing people trip over, is that the
-preview is rasterised: the SDK snapshots your XAML into a bitmap and WidBar paints
-that. So shapes, text, images, borders, gradients are all fine. Anything backed
+the taskbar. Shapes, text, images, borders, gradients are all fine. Anything backed
 by a swap chain (Win2D's `CanvasControl`, `MediaPlayerElement`, `SwapChainPanel`)
 comes out blank, because there's no live surface to capture. If you need that
 kind of content, put it in the flyout instead.
