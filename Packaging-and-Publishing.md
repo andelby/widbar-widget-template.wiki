@@ -4,7 +4,7 @@ WidBar finds widgets through a Windows AppExtension. The template sets all of
 this up, so most of the time you won't touch it, but it's worth understanding the
 three pieces so you know what you're changing when you do.
 
-## plugin.json, generated, don't edit by hand
+## plugin.json, generated
 
 Your widget advertises itself with a small `plugin.json`. You never write it: the
 SDK build target generates `obj\widbar\plugin.json` from MSBuild properties in
