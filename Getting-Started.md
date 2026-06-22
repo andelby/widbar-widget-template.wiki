@@ -51,23 +51,6 @@ is what produces something Windows can install. In Visual Studio, set
 `Contoso.Weather (Package)` as the startup project and build. From the command
 line:
 
-```powershell
-msbuild "Contoso.Weather (Package)\Contoso.Weather (Package).wapproj" `
-    /p:Configuration=Debug /p:Platform=x64 /restore
-```
-
-## Deploy so Windows can find it
-
-Building isn't enough. Windows discovers widgets through the AppExtension in the
-package, and that only happens once the package is registered. In Visual Studio
-that's **Build > Deploy**. From the command line, the build drops an MSIX under
-`...(Package)\bin\x64\Debug\`; register its loose layout with:
-
-```powershell
-Add-AppxPackage -Register <layout>\AppxManifest.xml
-```
-
-Developer Mode has to be on for that to work.
 
 ## See it on the taskbar
 
