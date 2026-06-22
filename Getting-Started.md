@@ -25,8 +25,7 @@ You only do this once. After that the `widbar-widget` template is available to
 ## Scaffold a widget
 
 ```powershell
-dotnet new widbar-widget -n Contoso.Weather `
-    --PluginId com.contoso.weather --DisplayName "Contoso Weather"
+dotnet new widbar-widget -n Contoso.Weather --PluginId com.contoso.weather --DisplayName "Contoso Weather"
 ```
 
 `--PluginId` is your widget's permanent identity: reverse-DNS, unique, and you
