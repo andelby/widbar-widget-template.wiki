@@ -18,7 +18,7 @@ public sealed class WeatherPlugin : WidgetPluginBase
     public override async Task InitializeAsync(IWidgetContext context)
     {
         await base.InitializeAsync(context);   // stashes Context for you
-        // start your timer or load cached data here, then:
+        // Start your timer or load cached data here, then:
         // Context.RequestPreviewRefresh();
     }
 
@@ -66,8 +66,8 @@ The `IWidgetContext` you receive (and which `WidgetPluginBase` parks in the
   how you tell two instances of the same widget apart.
 - `SettingsJson`, this instance's saved settings, in whatever shape you chose.
 - `DataDirectory`, a per-plugin folder, already created, for caches and files.
-- `RequestPreviewRefresh()`, which you call whenever your data changes and the
-  preview should repaint.
+- `RequestPreviewRefresh()`, which you call whenever your data, visibility or
+  preferred preview width changes.
 
 ## Adding settings
 

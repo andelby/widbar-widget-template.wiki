@@ -7,10 +7,10 @@ least the preview and the flyout.
 ## The preview
 
 `CreatePreviewContent()` returns whatever you want sitting in that little slot on
-the taskbar. Shapes, text, images, borders, gradients are all fine. Anything backed
-by a swap chain (Win2D's `CanvasControl`, `MediaPlayerElement`, `SwapChainPanel`)
-comes out blank, because there's no live surface to capture. If you need that
-kind of content, put it in the flyout instead.
+the taskbar. Return a normal WinUI `UIElement`: text, icons, images, paths,
+panels, controls and lightweight animations are all valid. WidBar owns placement,
+hover, click-to-open and the taskbar slot itself; your job is to provide a compact
+piece of UI that reads quickly.
 
 Design for the size you ask for in `PreviewLogicalWidth`, and remember it's
 re-read after settings change, so a "compact mode" toggle can genuinely shrink
@@ -24,18 +24,17 @@ public override UIElement? CreatePreviewContent() => _preview = new MyPreview(_s
 
 WidBar owns the slot itself: placement, sizing, hover, and the click that opens
 the flyout. You just draw. When your data changes, call
-`Context.RequestPreviewRefresh()`; it's coalesced to around 20 fps, so you don't
-need to be precious about how often you call it. And if there's nothing worth
-showing, set `IsPreviewVisible` to false rather than rendering an empty box. The
-instance stays alive and configurable, it just disappears from the taskbar until
-you flip it back (call `RequestPreviewRefresh()` after).
+`Context.RequestPreviewRefresh()`. Call it after data changes, after settings
+change the preferred width, or after `IsPreviewVisible` changes. If there's
+nothing worth showing, set `IsPreviewVisible` to false rather than rendering an
+empty box. The instance stays alive and configurable; it just disappears from the
+taskbar until you flip it back and request a refresh.
 
 ## The flyout
 
 `CreateFlyoutContent()` is the popup that opens when someone clicks the preview.
-Return `null` if your widget doesn't need one. Unlike the preview, this is a real
-window with real input, so anything goes here: animations, media, swap chains,
-the lot.
+Return `null` if your widget doesn't need one. This is where richer controls,
+larger layouts, scrolling, input and detailed state usually belong.
 
 Size it with `FlyoutWidth` and `FlyoutHeight`, and pick a backdrop. The backdrop
 is just the window material behind your content; you still bring your own padding
@@ -87,3 +86,5 @@ public override void OnSettingsDraftChanged(string json)
 Some XAML control libraries need their resource dictionary merged in. Do it in
 `App.xaml` the usual way, or call `MergeResourceDictionaryFromFile(relativePath)`
 from your `App` to load a loose dictionary shipped alongside the executable.
+Ship third-party managed or native DLLs as normal package payload next to your
+ExtensionApp; they belong to your widget package and are not shared with WidBar.

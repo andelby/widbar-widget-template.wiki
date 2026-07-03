@@ -5,10 +5,10 @@ Yes. WidBar is the host that launches your process and renders the preview, so
 without it there's nothing to run against. Install it from the Microsoft Store.
 
 **What can I put in the taskbar preview?**
-Rasterisable XAML: shapes, text, images, borders, gradients. Not swap chains or
-media (`CanvasControl`, `MediaPlayerElement`, `SwapChainPanel`), which render
-blank because there's no live surface to capture. Use them in the flyout instead.
-See [[Preview, flyout & settings|Preview-Flyout-Settings]].
+Return a compact WinUI `UIElement`: text, icons, images, shapes, panels, custom
+controls and lightweight animation all fit the model. Keep it glanceable and
+taskbar-sized; use the flyout for larger or more detailed experiences. See
+[[Preview, flyout & settings|Preview-Flyout-Settings]].
 
 **How big can the preview be?**
 You ask for a width via `PreviewLogicalWidth` (logical pixels) and WidBar fits it
@@ -36,9 +36,11 @@ load context to conflict with WidBar or other widgets. They ship as ordinary app
 payload.
 
 **I changed my code but WidBar still shows the old version.**
-You need to deploy (register) the package, not just build it, and close the
-running `...ExtensionApp` process first, otherwise the files are locked and the
-deploy silently fails.
+Make sure you deployed or registered the package, not only built the project.
+WidBar discovers installed AppExtensions, so the updated package must be
+registered with Windows. If WidBar is already open, refresh the widget catalog or
+reopen the Layout page. If deployment itself fails with a file-in-use error, stop
+that widget instance or end its ExtensionApp process, then deploy again.
 
 **Running the exe shows a little info window instead of my widget.**
 It was started without WidBar. Widgets only render inside the host; that window

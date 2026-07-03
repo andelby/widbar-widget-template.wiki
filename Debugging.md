@@ -8,10 +8,11 @@ open WidBar and drag your widget onto the taskbar. WidBar watches the
 AppExtension catalog, so once it's deployed the first time, later redeploys are
 picked up without restarting WidBar.
 
-The one habit to build: close the running widget process before you redeploy.
-While your `...ExtensionApp` process is alive it locks the package files, and the
-deploy fails with a file-in-use error. End the process first and the redeploy is
-clean.
+For normal development you should not need to restart WidBar manually. Build and
+deploy the package, then use WidBar's refresh/discovery flow or reopen the Layout
+page if the catalog is already visible. If Visual Studio or `Add-AppxPackage`
+reports a file-in-use error, stop that specific widget instance from WidBar or
+end the widget ExtensionApp process as a troubleshooting step.
 
 ## Seeing your logs
 
@@ -20,7 +21,7 @@ exception that escapes one of your SDK callbacks, is forwarded to WidBar's
 developer console. To see it, turn on Developer mode in WidBar's settings, then
 open the Console page. Your output shows up tagged with your plugin id, like
 `[Plugin:com.contoso.weather]`. The console deliberately shows only widget
-output; WidBar's own internals stay out of your way and go to the host log file.
+output; WidBar host diagnostics stay out of your way and go to the host log file.
 
 ```csharp
 System.Diagnostics.Trace.WriteLine("[Weather] forecast refreshed");
@@ -61,9 +62,10 @@ was built but not registered (deploy it), or that `Name="com.widbar.widget"` got
 changed in the manifest, or that `plugin.json` isn't being linked into the
 `Public` folder.
 
-If the preview renders blank, you've almost certainly returned swap-chain or
-media content from `CreatePreviewContent()`, which can't be rasterised. Move it
-to the flyout.
+If the preview renders blank, first check the WidBar developer console for an
+exception from `CreatePreviewContent()`. Then verify your resources are included
+in the package payload and that any third-party XAML resource dictionaries are
+merged before the preview is created.
 
 And if the settings gear never shows up, you haven't implemented
 `IConfigurableWidgetPlugin`.

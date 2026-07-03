@@ -13,9 +13,9 @@ ignore everything here.
 ## How a widget actually works
 
 A widget is an ordinary packaged WinUI 3 app with one twist: it never shows a
-window of its own. WidBar starts your process, asks it for some XAML, and paints
-that XAML into a free space on the taskbar. When the user clicks it, WidBar asks
-for more XAML and shows it in a popup. That's the whole model, more or less.
+window of its own. WidBar starts your process, asks it for WinUI elements, and
+places those elements in the right host surface: a compact taskbar preview, a
+flyout, or a settings window. That's the whole model, more or less.
 
 You write one class. It returns up to three pieces of UI:
 
@@ -23,10 +23,11 @@ You write one class. It returns up to three pieces of UI:
 - the flyout popup shown on click, and
 - a settings page, if your widget has anything to configure.
 
-Everything else is WidBar's job, not yours: starting the process, owning the
-taskbar surface, per-monitor DPI, the IPC, and restarting you when you crash.
+Everything else is WidBar's job, not yours: process lifetime, taskbar placement,
+per-monitor DPI, settings storage, and restart/disable behaviour when a widget
+keeps crashing.
 
-One thing worth internalising early: a single process serves every copy of your
+One thing worth learning early: a single process serves every copy of your
 widget. Drop it on two taskbars and `CreatePlugin()` runs twice in the same
 process. So keep per-widget state in instance fields. The moment you reach for a
 `static`, the two copies start fighting over it.

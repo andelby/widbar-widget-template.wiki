@@ -50,6 +50,19 @@ is what produces something Windows can install. In Visual Studio, set
 `Contoso.Weather (Package)` as the startup project and build. From the command
 line:
 
+```powershell
+msbuild "Contoso.Weather (Package)\Contoso.Weather (Package).wapproj" `
+    /p:Configuration=Debug /p:Platform=x64 /restore
+```
+
+Deploy the package so Windows registers the AppExtension. In Visual Studio use
+**Build > Deploy**. From the command line, register the loose package layout
+created under the packaging project's `bin` folder:
+
+```powershell
+Add-AppxPackage -Register "<layout>\AppxManifest.xml"
+```
+
 
 ## See it on the taskbar
 
@@ -59,9 +72,10 @@ real taskbar straight away. WidBar watches the AppExtension catalog, so when you
 rebuild and redeploy it picks up the new version on its own. No need to restart
 WidBar.
 
-One gotcha while you're iterating: kill the running `...ExtensionApp` process
-before you redeploy. If it's still alive it holds a lock on the package files and
-the deploy fails.
+If WidBar is already open while you redeploy, refresh the widget catalog or reopen
+the Layout page to see the updated package. If deployment reports a file-in-use
+error, stop that specific widget instance or end its ExtensionApp process, then
+deploy again.
 
 From here, [[the plugin contract|Plugin-Contract]] walks through the class you
 just got handed, and [[Preview, flyout & settings|Preview-Flyout-Settings]]
