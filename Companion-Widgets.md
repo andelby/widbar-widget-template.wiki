@@ -267,10 +267,3 @@ fully supported by MSIX and the Store.
 
 Build and deploy the packaging project as usual. The widget appears in WidBar's
 catalog next to every other widget; your app's behaviour doesn't change at all.
-That's the point: the whole change set is one new tiny project, two blocks in
-the wapproj and one block in the manifest. The app itself: zero modified lines.
-
-This walkthrough is the exact change set validated on a shipping PDF reader
-with a custom `Main`, single-instance redirection and WebView2: the app built
-unchanged, the widget exe built in seconds, and the widget-host process stayed
-a few megabytes instead of dragging the app's browser runtime onto the taskbar.
