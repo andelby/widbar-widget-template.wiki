@@ -21,10 +21,10 @@ taskbar slot is heavy and confusing in Task Manager. The widget exe references
 only what the widget needs, starts in a blink, and your app's single-instance
 logic never has to learn about widgets.
 
-Because both exes live in the same package, they share the package identity:
-same `LocalState`, same `LocalSettings`. Your widget reads the data your app
-writes without any IPC. For code reuse, put shared models and services in a
-class library both projects reference.
+Because both exes live in the same package, they share the package identity,
+including `LocalState` and `LocalSettings`. Your widget can read data your app
+writes there. For code reuse, put shared models and services in a class library
+that both projects reference.
 
 ## Fast start
 
@@ -93,7 +93,7 @@ widgets, but without a packaging project of its own:
 
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
-    <PackageReference Include="WidBar.SDK" Version="1.2.0" />
+    <PackageReference Include="WidBar.SDK" Version="2.0.0" />
     <!-- optionally: <ProjectReference Include="..\MyApp.Core\MyApp.Core.csproj" /> -->
   </ItemGroup>
 </Project>
@@ -266,4 +266,8 @@ fully supported by MSIX and the Store.
 ## Deploy and test
 
 Build and deploy the packaging project as usual. The widget appears in WidBar's
-catalog next to every other widget; your app's behaviour doesn't change at all.
+catalog next to every other widget. Use Refresh on the Layout page after a
+redeploy if the new build is not discovered immediately.
+
+The widget uses the same SDK 2.0 contract as a standalone widget, including
+automatic theme support, smart stack visibility and attention requests.
