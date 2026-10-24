@@ -1,97 +1,66 @@
 # FAQ
 
 **Do I need WidBar installed to develop a widget?**
-Yes. WidBar is the host that launches your process and renders the preview, so
-without it there's nothing to run against. Install it from the Microsoft Store.
-
-**What can I put in the taskbar preview?**
-Return a compact WinUI `UIElement`: text, icons, images, shapes, panels, custom
-controls and lightweight animation all fit the model. Keep it glanceable and
-taskbar-sized; use the flyout for larger or more detailed experiences. See
-[[Preview, flyout & settings|Preview-Flyout-Settings]].
+Yes. WidBar starts your process and gives it a spot on the taskbar, so without
+it there is nothing to run. Install it from the Microsoft Store.
 
 **How big can the preview be?**
-You ask for a width via `PreviewLogicalWidth` (logical pixels) and WidBar fits it
-into a free taskbar space; height follows the taskbar. Design something that
-reads at a glance. It's a taskbar slot, not a dashboard.
+You ask for a width with `PreviewLogicalWidth` and WidBar fits it into a free
+spot. The height is the taskbar's, about 48 logical pixels or about 26 with
+small taskbar buttons. Think glance, not dashboard; the flyout is for detail.
 
-**The same widget is placed twice. How do I keep the copies separate?**
-One process hosts both, but `CreatePlugin()` runs once per copy. Keep all state
-in instance fields (never `static`) and tell the copies apart with
-`IWidgetContext.InstanceId`.
+**Can users click things in the preview?**
+Yes. Your controls get their clicks, and a click anywhere else opens the
+flyout. See [Taskbar preview](Taskbar-Preview#clicks-and-hover).
 
-**Where should I cache data?**
-`IWidgetContext.DataDirectory`, a per-plugin folder that's already created for
-you.
+**The user placed my widget twice. How do I keep the copies apart?**
+`CreatePlugin()` runs once for each copy, and each one has its own settings and
+`InstanceId`. Keep state in instance fields, never in `static` ones.
 
-**How do settings work?**
-Implement `IConfigurableWidgetPlugin`. Your settings are JSON in whatever shape
-you like; WidBar stores it per instance and gives it back via
-`IWidgetContext.SettingsJson`. Override `OnSettingsDraftChanged` for live preview
-while the user edits.
+**Where do I keep files?**
+In `IWidgetContext.DataDirectory`, which already exists. It belongs to the
+widget, so all copies share it: use the `InstanceId` in file names for data
+that is per copy.
 
-**How do I support light and dark themes?**
-Use WinUI `ThemeResource` brushes and leave the preview root transparent.
-WidBar applies the current Windows shell theme to preview, flyout and settings
-surfaces automatically. Listen to `ActualThemeChanged` only when a custom
-renderer caches concrete colors.
+**How do I support light and dark?**
+Use `ThemeResource` brushes and keep the preview root transparent. The SDK
+applies the taskbar's theme for you. See [Taskbar preview](Taskbar-Preview#theme).
 
-**How should my widget behave inside a smart stack?**
-Use `IWidgetContext.IsPreviewVisible` and `PreviewVisibilityChanged` to pause
-preview-only work while another member is visible. Call `RequestAttention()`
-when a completed timer, alert or similar event should bring your widget to the
-top.
+**Can I choose the flyout background?**
+No, the user picks the material in WidBar for every widget. Leave your flyout's
+root transparent. See [Flyout](Flyout#the-background).
 
-**Can users click things inside the preview, or only open the flyout?**
-Both. Interactive controls in the preview receive their events (a button's
-`Click` fires and does not open the flyout); clicks on non-interactive parts
-open the flyout. Drag & drop onto the preview is native too. See
-[[Preview, flyout & settings|Preview-Flyout-Settings]].
+**Can I use NuGet packages or native libraries?**
+Yes. Your widget is its own process, so nothing you load affects WidBar or
+other widgets. Everything ships as normal package payload.
 
-**I already ship a WinUI app. Do I need a separate widget package?**
-No. Add a tiny widget executable to the package you already ship: your app
-stays untouched, the widget shares the package (and its storage), and users get
-it with the app. The walkthrough is [[Companion widgets|Companion-Widgets]].
+**Can I use a WinUI control library?**
+Yes. Merge its resources in `App.xaml` the usual way, or call
+`MergeResourceDictionaryFromFile` for a loose dictionary.
 
 **My flyout stops updating after I close and reopen it.**
-The flyout content is created once and reused across opens, and `Unloaded`
-fires at every close. Don't tear down subscriptions on `Unloaded`; pause timers
-via `IWidgetFlyoutLifecycle` instead. Details in
-[[the plugin contract|Plugin-Contract]].
+The flyout content is created once and reused, and `Unloaded` fires at every
+close. Don't drop subscriptions there; pause timers in `OnFlyoutHidden`. See
+[Flyout](Flyout#it-lives-longer-than-you-think).
 
-**A picker closes my flyout. What should I do?**
-Create a `WidgetFlyout.EnterModalScope()` before opening the picker and dispose
-the scope after it closes. The flyout stays active while the modal window owns
-focus.
+**I already ship an app. Do I need a separate widget package?**
+No. Add a small widget exe to your app's package. See [Companion widgets](Companion-Widgets).
 
-**Can I use third-party or native libraries?**
-Freely. You run in your own process, so add whatever you need; there's no shared
-load context to conflict with WidBar or other widgets. They ship as ordinary app
-payload.
+**How do I bring my widget to the front of a Smart Stack?**
+Call `Context.RequestAttention()`. It does nothing outside a stack.
 
-**I changed my code but WidBar still shows the old version.**
-Make sure you deployed or registered the package, not only built the project.
-WidBar discovers installed AppExtensions, so the updated package must be
-registered with Windows. If WidBar is already open, refresh the widget catalog or
-reopen the Layout page. If deployment itself fails with a file-in-use error, stop
-that widget instance or end its widget process, then deploy again.
+**Which architectures should I build?**
+x64 and ARM64.
 
-**Running the exe shows a little info window instead of my widget.**
-It was started without WidBar. Widgets only render inside the host; that window
-is the SDK telling you so.
-
-**How do I push an update?**
-Bump `WidBarPluginVersion` (and the package version), rebuild, and resubmit to
-the Store. Users get it through normal Store updates.
-
-**Which architectures should I target?**
-x64 and arm64, what Windows 11 actually runs on.
+**How do I ship an update?**
+Raise the version in `Package.appxmanifest` (fourth number 0) and
+`WidBarPluginVersion`, build the `.msixupload` and submit it in Partner Center.
+See [Packaging and publishing](Packaging-and-Publishing).
 
 **How do I get into WidBar's in-app showcase?**
-Open a PR adding your entry to
-[andelby/winbar-showcase](https://github.com/andelby/winbar-showcase). Details on
-[[Packaging & publishing|Packaging-and-Publishing]].
+Open a pull request against [andelby/widbar](https://github.com/andelby/widbar)
+that adds your widget to `catalog.json`. See [Packaging and publishing](Packaging-and-Publishing#6-getting-into-widbars-showcase).
 
-**Where are the logs again?**
-`widbar-sdk.*.log` under your package's `LocalCache\Local\Temp`, and the host log
-at `%LOCALAPPDATA%\...\Logs\widbar.log`. More in [[Debugging]].
+**Where do I report a problem with the SDK?**
+In the [WidBar issues](https://github.com/andelby/widbar/issues). Say which SDK
+version you use.

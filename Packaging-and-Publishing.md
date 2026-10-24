@@ -1,38 +1,48 @@
-# Packaging & publishing
+# Packaging and publishing
 
-WidBar finds widgets through a Windows AppExtension. The template sets all of
-this up, so most of the time you won't touch it, but it's worth understanding the
-three pieces so you know what you're changing when you do.
+A widget ships as an MSIX package. WidBar finds it through a Windows
+AppExtension, and three pieces make that work: the project properties, the
+generated `plugin.json` and the package manifest. The templates set all of it
+up; this page explains what each piece does so you know what you are changing.
 
-## plugin.json, generated
+```mermaid
+flowchart LR
+    CS["App .csproj<br/>WidBarPlugin* properties"] -- build --> PJ["obj/widbar/plugin.json"]
+    PJ -- "linked by the .wapproj" --> PUB["Package: Public/plugin.json"]
+    MAN["Package.appxmanifest<br/>AppExtension com.widbar.widget"] --> PKG[MSIX package]
+    PUB --> PKG
+    PKG -- "installed" --> WB[WidBar catalog]
+```
 
-Your widget advertises itself with a small `plugin.json`. You never write it: the
-SDK build target generates `obj\widbar\plugin.json` from MSBuild properties in
-the ExtensionApp `.csproj`. Edit the properties and the JSON follows.
+## 1. Project properties
+
+Set these in the app project (`*.ExtensionApp.csproj`). The SDK writes
+`obj\widbar\plugin.json` from them on every build; you never edit the JSON.
 
 ```xml
 <PropertyGroup>
   <WidBarPluginId>com.contoso.weather</WidBarPluginId>
   <WidBarPluginName>Weather</WidBarPluginName>
-  <WidBarPluginDescription>Compact weather widget.</WidBarPluginDescription>
+  <WidBarPluginDescription>Current conditions and forecasts on the taskbar.</WidBarPluginDescription>
   <WidBarPluginCategory>Information</WidBarPluginCategory>
   <WidBarPluginVersion>1.0.0</WidBarPluginVersion>
   <WidBarPluginPreviewWidth>188</WidBarPluginPreviewWidth>
   <WidBarPluginConfigurable>true</WidBarPluginConfigurable>
+  <!-- optional: the oldest WidBar the widget works with -->
+  <WidBarPluginMinHostVersion>1.0.0</WidBarPluginMinHostVersion>
 </PropertyGroup>
 ```
 
-Keep `WidBarPluginId` identical to the `Id` your plugin class returns. If they
-drift, WidBar won't match the catalog entry to the running plugin.
+All properties and their defaults are in the [API reference](API-Reference#project-properties).
+Keep `WidBarPluginId` identical to the `Id` your plugin returns. The
+description and category people see in WidBar's catalog come only from here,
+not from the plugin class.
 
-Description and category live only in this project metadata. Do not add runtime
-`Description` or `Category` overrides to the plugin class. Those properties are
-not part of the SDK 2.0 runtime contract.
+## 2. The package manifest
 
-## The package manifest
-
-`Package.appxmanifest` in the packaging project declares the AppExtension that
-makes you discoverable:
+`Package.appxmanifest` declares the AppExtension. Its name must be exactly
+`com.widbar.widget`, and its public folder must contain the generated
+`plugin.json`:
 
 ```xml
 <uap3:Extension Category="windows.appExtension">
@@ -46,12 +56,8 @@ makes you discoverable:
 </uap3:Extension>
 ```
 
-`Name="com.widbar.widget"` is the contract WidBar scans for, so leave it exactly
-that. `WidBarSdkVersion` is the host contract version (currently `2`). And you'll
-need `runFullTrust` in your capabilities.
-
-The only thing that goes in the `Public` folder is the generated manifest, linked
-in from the wapproj:
+The package also needs the `runFullTrust` capability. The packaging project
+links the manifest into `Public`:
 
 ```xml
 <Content Include="..\Contoso.Weather.ExtensionApp\obj\widbar\plugin.json">
@@ -59,48 +65,84 @@ in from the wapproj:
 </Content>
 ```
 
-Your actual code, every DLL, managed or native, ships as normal app payload of
-the executable. Nothing special, no shared probing, no version fights with other
-widgets, because you're in your own process.
+Everything else, your DLLs managed or native, ships as normal payload next to
+the executable. Your widget runs in its own process, so there are no version
+conflicts with WidBar or other widgets.
 
-Keep all dependency files beside the widget executable. If a XAML control
-library includes resource dictionaries, merge them from the widget application
-definition before creating preview or flyout content.
+## 3. Runtime and architectures
 
-## Architectures
+| Setting | Template value | Why |
+| --- | --- | --- |
+| Platforms | x64 and ARM64 | What Windows 11 runs on. x86 is not needed |
+| .NET | self-contained (`SelfContained` true) | No .NET runtime to install |
+| Windows App SDK | framework package (`WindowsAppSDKSelfContained` false) | The Store installs `Microsoft.WindowsAppRuntime.2` for the user |
+| Bundle | one `.msixupload` with both architectures | One file to upload |
 
-Build for the architectures Windows 11 runs on: x64 and arm64. A Store bundle
-built in `StoreUpload` mode gives you a single `.msixupload` that carries both.
+MSIX takes `RuntimeIdentifier` and `SelfContained` from the publish profiles
+in `Properties\PublishProfiles\win-*.pubxml`, not from the `.csproj`. Keep those
+files in source control: Visual Studio's standard `.gitignore` ignores
+`*.pubxml`, and a clean checkout without them fails on the ARM64 build.
 
-## Getting onto the Store
+## 4. Building a Store package
 
-Reserve your app name in Partner Center and point the packaging project's
-Identity and Publisher at it (*Associate App with the Store* in Visual Studio
-does this). Build Release, which produces the `.msixupload`, and upload it under
-your app's *Packages* in
-[Partner Center](https://partner.microsoft.com/dashboard). The Store re-signs the
-package, so you don't ship signing certificates yourself.
+In Visual Studio: **Publish > Create App Packages**, Microsoft Store, x64 and
+ARM64. From the command line, restore and build as **two separate steps**:
 
-## Showing up in WidBar's showcase
+```powershell
+$project = "Contoso.Weather (Package)\Contoso.Weather (Package).wapproj"
+msbuild $project -t:Restore -p:Configuration=Release -p:Platform=x64
+msbuild $project -t:Build -p:Configuration=Release -p:Platform=x64 `
+    -p:AppxBundle=Always "-p:AppxBundlePlatforms=x64|arm64" `
+    -p:UapAppxPackageBuildMode=StoreUpload -p:AppxAutoIncrementPackageRevision=false
+```
 
-WidBar has an in-app showcase backed by a public catalog. Listing is optional and
-free: open a PR against
-[andelby/widbar](https://github.com/andelby/widbar) with an
-entry for your widget.
+The result is a `.msixupload` in `AppPackages`.
+
+## 5. Publishing on the Microsoft Store
+
+1. Reserve the name in [Partner Center](https://partner.microsoft.com/dashboard).
+2. Associate the packaging project with it (Visual Studio: **Publish > Associate
+   App with the Store**). This sets the package identity and publisher.
+3. Upload the `.msixupload` under **Packages** in a new submission. The Store
+   signs the package, so you don't need a certificate of your own.
+
+To update, raise the package version in `Package.appxmanifest` (the Store wants
+the fourth number at 0, like `1.2.0.0`) and `WidBarPluginVersion`, build and
+submit again. Users get it through normal Store updates.
+
+## 6. Getting into WidBar's showcase
+
+WidBar has an in-app showcase of widgets, read from a public catalog. Listing
+is free: open a pull request against [andelby/widbar](https://github.com/andelby/widbar)
+that adds your widget to `catalog.json`:
 
 ```json
 {
   "id": "contoso-weather",
   "pluginId": "com.contoso.weather",
   "name": "Weather",
-  "summary": "Compact weather, right on the taskbar.",
+  "summary": "Current conditions and forecasts on the taskbar.",
+  "description": "A longer text for the widget's page in the showcase.",
   "publisher": "Contoso",
-  "category": "system",
+  "category": "information",
   "storeProductId": "9NXXXXXXXXXX",
-  "iconUrl": "https://.../weather.png",
+  "iconUrl": "https://example.com/weather.png",
   "localizations": { "it-IT": { "name": "Meteo", "summary": "..." } }
 }
 ```
 
-`pluginId` has to match your widget's `Id`, since that's what WidBar uses to show
-an "Installed" badge, and `storeProductId` is your Store product ID.
+`pluginId` must match your widget's id; WidBar uses it to show an "Installed"
+badge. `storeProductId` is your Store product id, and `category` is one of the
+ids at the top of `catalog.json` (`system`, `media`, `productivity`,
+`information`, `utility`).
+
+## Pitfalls
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| The widget is not in WidBar's catalog | The package was built but not installed, `plugin.json` is not in `Public`, or the extension name changed | Deploy the package, check the `Content` link and `Name="com.widbar.widget"` |
+| ARM64 build fails with NETSDK1032 | The `.pubxml` files are missing | Add them to source control |
+| A bundle fails in MakeAppx (80080204) | Restore and build ran in one MSBuild call | Run `-t:Restore` and `-t:Build` separately |
+| Only some languages show up after a Store install | Language folders were split into resource packs | If you load `Strings\<lang>\*.resw` yourself at run time, set `AppxBundleAutoResourcePackageQualifiers` to `Scale` in the `.wapproj` |
+| MakeAppx cannot find your exe in a Store build | A manifest extension names a fixed `Executable` | Let extensions inherit the Application's executable; Store builds put the app in a subfolder |
+| The Store rejects the version | The fourth number is not 0 | Use versions like `1.2.0.0` |

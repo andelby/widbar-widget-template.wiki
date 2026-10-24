@@ -1,72 +1,57 @@
-# Building a WidBar widget
+# WidBar widget developer guide
 
-This is the developer documentation for writing widgets that run on the WidBar
-taskbar: the `WidBar.SDK` package, the project templates, and the small amount of
-Windows packaging you can't get around. If you've shipped a WinUI 3 app before,
-almost none of this will surprise you. If you haven't, the templates get you to a
-running widget before you have to understand any of the plumbing.
+WidBar puts widgets on the Windows 11 taskbar. A widget is a small packaged
+WinUI 3 app built with `WidBar.SDK`: you write the UI and the logic, and the
+SDK takes care of the taskbar, the flyout window, the settings window and the
+lifecycle of every copy the user places.
 
-Quick note on who this is for. It's for people building widgets. If you just want
-widgets on your taskbar, install WidBar from the Microsoft Store and you can
-ignore everything here.
+This guide covers **WidBar.SDK 2.2.2**.
 
-## How a widget actually works
+## What a widget is made of
 
-A widget is an ordinary packaged WinUI 3 app with one twist: it never shows a
-window of its own. WidBar starts your process, asks it for WinUI elements, and
-places those elements in the right host surface: a compact taskbar preview, a
-flyout, or a settings window. That's the whole model, more or less.
+A widget is a small app of its own. Once it is installed, it appears in
+WidBar's catalog and the user places it on the taskbar. From there the user
+sees up to three things, and each one is plain WinUI 3 content you return from
+one method:
 
-You write one class. It returns up to three pieces of UI:
+```mermaid
+flowchart LR
+    P["Preview on the taskbar<br/>CreatePreviewContent()"] -- "click" --> F["Flyout above the taskbar<br/>CreateFlyoutContent()"]
+    F -- "gear button" --> S["Settings window<br/>CreateSettingsContent()"]
+```
 
-- the preview that sits on the taskbar,
-- the flyout popup shown on click, and
-- a settings page, if your widget has anything to configure.
-
-Everything else is WidBar's job, not yours: process lifetime, taskbar placement,
-per-monitor DPI, settings storage, and restart/disable behaviour when a widget
-keeps crashing.
-
-The SDK also applies the Windows light or dark theme to each host surface.
-Smart stack APIs let a widget pause preview-only work while hidden and request
-attention when it has something timely to show.
-
-One thing worth learning early: a single process serves every copy of your
-widget. Drop it on two taskbars and `CreatePlugin()` runs twice in the same
-process. So keep per-widget state in instance fields. The moment you reach for a
-`static`, the two copies start fighting over it.
-
-Widgets are discovered through a Windows AppExtension named `com.widbar.widget`.
-The template wires that up for you. See
-[[Packaging & publishing|Packaging-and-Publishing]] if you ever need to touch it.
-
-## Two ways to build one
-
-There are two equally supported paths, and they share the same plugin contract:
-
-- **Standalone widget** (`widbar-widget`): a small dedicated package whose only job
-  is being a widget. Right when the widget is the product.
-- **Companion widget**: your *existing* app's package gains a tiny second
-  executable that hosts the widget, sharing the package identity (and therefore
-  storage) with the app. Right when you already ship an app and want a taskbar
-  surface for it. The app itself doesn't change. See
-  [[Companion widgets|Companion-Widgets]].
+| Surface | Where it appears | You return it from |
+| --- | --- | --- |
+| Preview | A free spot on the taskbar, always visible | `CreatePreviewContent()` |
+| Flyout | A panel above the taskbar, opened by a click on the preview | `CreateFlyoutContent()` |
+| Settings | A window with Save and Cancel, opened from the flyout or from WidBar | `CreateSettingsContent(...)` |
 
 ## Where to go next
 
-- Brand new? Start with [[Getting started|Getting-Started]].
-- Writing the plugin class? [[The plugin contract|Plugin-Contract]].
-- Designing the UI? [[Preview, flyout & settings|Preview-Flyout-Settings]].
-- Adding a widget to an app you already ship? [[Companion widgets|Companion-Widgets]].
-- Ready to ship? [[Packaging & publishing|Packaging-and-Publishing]].
-- Something not working? [[Debugging]] and the [[FAQ]].
+| If you want to | Read |
+| --- | --- |
+| Get a widget on the taskbar in a few minutes | [Quick start](Quick-Start) |
+| Know when your code runs, copies and threads | [Lifecycle](Lifecycle) |
+| Build what sits on the taskbar | [Taskbar preview](Taskbar-Preview) |
+| Build the panel that opens above it | [Flyout](Flyout) |
+| Let users configure the widget | [Settings](Settings) |
+| Look up a type or a member | [API reference](API-Reference) |
+| Ship it on the Microsoft Store | [Packaging and publishing](Packaging-and-Publishing) |
+| Add a widget to an app you already ship | [Companion widgets](Companion-Widgets) |
+| Find out why something does not work | [Debugging](Debugging) and the [FAQ](FAQ) |
+| See what changed between versions | [Changelog](Changelog) |
 
-## A note on these pages
+## What you need
 
-They live in the template repo under `wiki/` and are mirrored here. Edit them in
-the repo via PR if you spot something wrong; the wiki copy is generated from
-there.
+| | |
+| --- | --- |
+| Windows | Windows 11, x64 or ARM64, with Developer Mode turned on |
+| Tools | Visual Studio 2026 with the WinUI application development workload, or the .NET 10 SDK and MSBuild |
+| Packages | `WidBar.SDK` 2.2.2 and `Microsoft.WindowsAppSDK` 2.5.1 or later |
+| Host | [WidBar](https://apps.microsoft.com/detail/9PKLDNM83TP9) from the Microsoft Store |
 
-Useful links: [SDK on NuGet](https://www.nuget.org/packages/WidBar.SDK),
-[template repo](https://github.com/andelby/widbar-widget-template),
-[showcase catalog](https://github.com/andelby/winbar-showcase).
+## Links
+
+- SDK package: [WidBar.SDK on NuGet](https://www.nuget.org/packages/WidBar.SDK)
+- Templates: [andelby/widbar-widget-template](https://github.com/andelby/widbar-widget-template)
+- WidBar, issues and the widget catalog: [andelby/widbar](https://github.com/andelby/widbar)

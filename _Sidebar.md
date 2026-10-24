@@ -1,16 +1,23 @@
-**Building a WidBar widget**
+**WidBar widgets** (SDK 2.2.2)
 
-- [[Home]]
-- [[Getting started|Getting-Started]]
-- [[The plugin contract|Plugin-Contract]]
-- [[Preview, flyout & settings|Preview-Flyout-Settings]]
-- [[Companion widgets|Companion-Widgets]]
-- [[Packaging & publishing|Packaging-and-Publishing]]
-- [[Debugging]]
-- [[FAQ]]
+- [Home](Home)
+- [Quick start](Quick-Start)
+- [Lifecycle](Lifecycle)
 
----
+**Build**
 
-- [SDK on NuGet](https://www.nuget.org/packages/WidBar.SDK)
-- [Template](https://github.com/andelby/widbar-widget-template)
-- [Showcase](https://github.com/andelby/winbar-showcase)
+- [Taskbar preview](Taskbar-Preview)
+- [Flyout](Flyout)
+- [Settings](Settings)
+- [API reference](API-Reference)
+
+**Ship**
+
+- [Packaging and publishing](Packaging-and-Publishing)
+- [Companion widgets](Companion-Widgets)
+
+**Help**
+
+- [Debugging](Debugging)
+- [FAQ](FAQ)
+- [Changelog](Changelog)
