@@ -1,5 +1,3 @@
-# Taskbar preview
-
 The preview is what sits on the taskbar all the time. You return a normal
 WinUI `UIElement` from `CreatePreviewContent()` and the SDK draws it live in
 your spot: bindings, animations, pointer input and standard controls all work.

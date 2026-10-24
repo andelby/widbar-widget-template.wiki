@@ -1,5 +1,3 @@
-# FAQ
-
 **Do I need WidBar installed to develop a widget?**
 Yes. WidBar starts your process and gives it a spot on the taskbar, so without
 it there is nothing to run. Install it from the Microsoft Store.

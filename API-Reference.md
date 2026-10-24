@@ -1,5 +1,3 @@
-# API reference
-
 Everything in WidBar.SDK 2.2.2 that a widget uses. Types are in the `WidBar.SDK`
 namespace, except `WidgetHostApplication`, which is in `WidBar.SDK.Hosting`.
 

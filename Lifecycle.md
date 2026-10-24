@@ -1,5 +1,3 @@
-# Lifecycle
-
 When your code runs, and what each method is for.
 
 ## What you write, what WidBar handles

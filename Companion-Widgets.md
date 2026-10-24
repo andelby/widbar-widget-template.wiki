@@ -1,5 +1,3 @@
-# Companion widgets
-
 If you already ship a packaged WinUI 3 app, the widget does not need a package
 of its own. Add a small second executable to the package you already have:
 your app stays exactly as it is, and WidBar starts the widget exe like any other

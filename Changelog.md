@@ -1,5 +1,3 @@
-# Changelog
-
 Changes to WidBar.SDK that matter to widget developers. The package is on
 [NuGet](https://www.nuget.org/packages/WidBar.SDK).
 

@@ -1,5 +1,3 @@
-# Debugging
-
 ## The inner loop
 
 1. Build and deploy the packaging project (Visual Studio **Build > Deploy**, or

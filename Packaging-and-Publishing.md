@@ -1,5 +1,3 @@
-# Packaging and publishing
-
 A widget ships as an MSIX package. WidBar finds it through a Windows
 AppExtension, and three pieces make that work: the project properties, the
 generated `plugin.json` and the package manifest. The templates set all of it

@@ -1,5 +1,3 @@
-# Quick start
-
 From nothing to a widget on your taskbar. You need the tools listed on the
 [home page](Home#what-you-need) and WidBar installed.
 

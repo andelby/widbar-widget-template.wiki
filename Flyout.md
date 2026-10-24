@@ -1,5 +1,3 @@
-# Flyout
-
 The flyout is the panel that opens above the taskbar when the user clicks your
 preview. Return its content from `CreateFlyoutContent()`, or `null` if your
 widget has no flyout. It is a real window, so anything goes: scrolling, text

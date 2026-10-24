@@ -1,5 +1,3 @@
-# Settings
-
 If your widget has anything to configure, implement `IConfigurableWidgetPlugin`.
 Two things happen as soon as you do: the flyout gets a gear button, and
 WidBar's Layout page can open your settings for each placed copy. Both open the
