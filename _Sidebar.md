@@ -1,4 +1,4 @@
-**WidBar widgets** (SDK 2.2.2)
+**WidBar widgets** (SDK 2.3.0)
 
 - [Home](Home)
 - [Quick start](Quick-Start)
@@ -9,6 +9,7 @@
 - [Taskbar preview](Taskbar-Preview)
 - [Flyout](Flyout)
 - [Settings](Settings)
+- [Widget board](Widget-Board)
 - [API reference](API-Reference)
 
 **Ship**
